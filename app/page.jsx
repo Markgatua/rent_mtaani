@@ -2,15 +2,19 @@
 
 import { useState } from 'react'
 import NavigationBar from '@/components/NavigationBar'
+import TopBar from '@/components/TopBar'
 import SignInModal from '@/components/SignInModal'
 import HeroSection from '@/components/HeroSection'
+import SocialSidebar from '@/components/social/SocialSidebar'
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <TopBar />
       <NavigationBar onJoinClick={() => setIsModalOpen(true)} />
+      <SocialSidebar />
 
       <main>
         <HeroSection />
@@ -119,4 +123,3 @@ export default function Home() {
     </div>
   )
 }
-

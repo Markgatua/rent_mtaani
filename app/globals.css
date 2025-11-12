@@ -1,2 +1,7 @@
 @import "tailwindcss";
 
+:root {
+  --color-primary: #718ba1;
+  --color-secondary: #93c15f;
+  --color-accent: #f97316; /* orange-500 */
+}
