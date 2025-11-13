@@ -17,8 +17,9 @@ export default function HeroSection() {
         <div className="absolute inset-0 bg-gradient-to-r from-[#718ba1] to-transparent" />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col justify-center h-full text-center md:text-left px-10 md:px-28">
+      {/* Content - Positioned above search bar */}
+      <div className="relative z-10 flex flex-col justify-end pb-72 md:pb-80 lg:pb-96 h-full w-full">
+        <div className="max-w-6xl mx-auto px-4 md:px-8 w-full text-center md:text-left">
         <motion.h1
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -37,23 +38,7 @@ export default function HeroSection() {
           Our portfolio includes exquisite properties nestled in prime locations and
           prestigious neighborhoods renowned for their desirability.
         </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.6 }}
-        >
-          <button
-            onClick={() => {
-              const element = document.querySelector('#promoted');
-              if (element) element.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[#93c15f] hover:bg-[#5f8a3a] hover:scale-105 hover:shadow-lg text-white text-lg rounded-full transition-all shadow-md cursor-pointer"
-          >
-            Explore Homes
-            <ArrowRight className="w-5 h-5" />
-          </button>
-        </motion.div>
+        </div>
       </div>
 
       {/* Arrows (optional, for slider control) */}

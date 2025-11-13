@@ -10,14 +10,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Primary color
-        primary: 'var(--color-primary)',
-
-        // Secondary color
-        secondary: 'var(--color-secondary)',
-
-        // Accent color
-        accent: 'var(--color-accent)',
+        // Brand colors
+        brand: {
+          green: '#93c15f',
+          'gray-azure': '#718ba1',
+        },
+        // Primary green for buttons and CTAs
+        primary: '#93c15f',
+        // Secondary gray-azure for backgrounds and accents
+        secondary: '#718ba1',
       },
     },
   },

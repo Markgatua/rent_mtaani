@@ -115,7 +115,7 @@ const NavigationBar = ({ onJoinClick }) => {
             </div>
             <button
               onClick={onJoinClick}
-              className="flex items-center bg-orange-500 border border-orange-500 text-white px-4 py-2 rounded-full hover:bg-orange-600 hover:border-orange-600 transition-colors duration-200 font-medium"
+              className="flex items-center bg-[#93c15f] border border-[#93c15f] text-white px-4 py-2 rounded-full hover:bg-[#7ba84f] hover:border-[#7ba84f] transition-colors duration-200 font-medium"
             >
               Add Property
               <ArrowUp className="ml-2 h-4 w-4" />
@@ -182,7 +182,7 @@ const NavigationBar = ({ onJoinClick }) => {
                   onJoinClick();
                   setIsMobileMenuOpen(false);
                 }}
-                className="bg-orange-500 border border-orange-500 text-white px-4 py-2 rounded-full hover:bg-orange-600 hover:border-orange-600 transition-colors duration-200 font-medium text-left flex items-center"
+                className="bg-[#93c15f] border border-[#93c15f] text-white px-4 py-2 rounded-full hover:bg-[#7ba84f] hover:border-[#7ba84f] transition-colors duration-200 font-medium text-left flex items-center"
               >
                 Add Property
                 <ArrowUp className="ml-2 h-4 w-4" />
@@ -250,7 +250,7 @@ const NavigationBar = ({ onJoinClick }) => {
                   onJoinClick();
                   setIsSidebarOpen(false);
                 }}
-                className="w-full flex items-center justify-center bg-orange-500 text-white px-4 py-3 rounded-lg hover:bg-orange-600 transition-colors duration-200 font-medium"
+                className="w-full flex items-center justify-center bg-[#93c15f] text-white px-4 py-3 rounded-lg hover:bg-[#7ba84f] transition-colors duration-200 font-medium"
               >
                 <ArrowUp className="mr-2 h-5 w-5" />
                 Add Property

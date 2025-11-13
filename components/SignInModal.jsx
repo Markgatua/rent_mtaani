@@ -73,7 +73,7 @@ const SignInModal = ({ isOpen, onClose }) => {
               onClick={() => setActiveTab('signin')}
               className={`flex-1 py-2 px-4 text-center font-medium rounded-l-md ${
                 activeTab === 'signin'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-[#93c15f] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -83,7 +83,7 @@ const SignInModal = ({ isOpen, onClose }) => {
               onClick={() => setActiveTab('join')}
               className={`flex-1 py-2 px-4 text-center font-medium rounded-r-md ${
                 activeTab === 'join'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-[#93c15f] text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -100,7 +100,7 @@ const SignInModal = ({ isOpen, onClose }) => {
                 <input
                   type="email"
                   {...signInForm.register('email')}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
                   placeholder="Enter your email"
                 />
                 {signInForm.formState.errors.email && (
@@ -118,7 +118,7 @@ const SignInModal = ({ isOpen, onClose }) => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     {...signInForm.register('password')}
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
                     placeholder="Enter your password"
                   />
                   <button
@@ -138,7 +138,7 @@ const SignInModal = ({ isOpen, onClose }) => {
 
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-[#93c15f] text-white py-2 px-4 rounded-md hover:bg-[#7ba84f] focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
               >
                 Sign In
               </button>
@@ -152,7 +152,7 @@ const SignInModal = ({ isOpen, onClose }) => {
                 <input
                   type="email"
                   {...joinForm.register('email')}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
                   placeholder="Enter your email"
                 />
                 {joinForm.formState.errors.email && (
@@ -170,7 +170,7 @@ const SignInModal = ({ isOpen, onClose }) => {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     {...joinForm.register('password')}
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
                     placeholder="Create a password"
                   />
                   <button
@@ -196,7 +196,7 @@ const SignInModal = ({ isOpen, onClose }) => {
                   <input
                     type={showConfirmPassword ? 'text' : 'password'}
                     {...joinForm.register('confirmPassword')}
-                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
                     placeholder="Confirm your password"
                   />
                   <button
@@ -256,7 +256,7 @@ const SignInModal = ({ isOpen, onClose }) => {
 
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-[#93c15f] text-white py-2 px-4 rounded-md hover:bg-[#7ba84f] focus:outline-none focus:ring-2 focus:ring-[#93c15f]"
               >
                 Join Now
               </button>
