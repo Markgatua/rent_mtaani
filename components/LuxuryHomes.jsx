@@ -127,7 +127,7 @@ const LuxuryHomes = () => {
   return (
     <section className="py-16 bg-white">
       <div className="max-w-[95%] mx-auto px-2 sm:px-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-900">
+        <h2 className="text-3xl md:text-4xl font-bold text-left mb-12 text-gray-900">
           Luxury homes
         </h2>
         
