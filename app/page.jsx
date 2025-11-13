@@ -6,6 +6,7 @@ import TopBar from '@/components/TopBar'
 import SignInModal from '@/components/SignInModal'
 import HeroSection from '@/components/HeroSection'
 import SocialSidebar from '@/components/social/SocialSidebar'
+import Footer from '@/components/Footer'
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -113,11 +114,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-gray-800 text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p>&copy; 2025 Property Management System. All rights reserved.</p>
-        </div>
-      </footer>
+      <Footer />
 
       <SignInModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>

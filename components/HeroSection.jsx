@@ -6,19 +6,19 @@ import PropertySearch from "./PropertySearch";
 
 export default function HeroSection() {
   return (
-    <section className="relative h-screen bg-[#0a1026] text-white overflow-hidden">
+    <section className="relative h-[90vh] bg-[#718ba1] text-white overflow-hidden pt-24">
       {/* Background Image */}
       <div className="absolute inset-0">
         <img
-          src="/images/new-appartment.jpg"
+          src="/nai2.jpg"
           alt="Luxury Home"
-          className="w-full h-full object-cover opacity-90"
+          className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a1026]/80 via-[#0a1026]/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#718ba1] to-transparent" />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col justify-center h-full text-center md:text-left px-6 md:px-20">
+      <div className="relative z-10 flex flex-col justify-center h-full text-center md:text-left px-10 md:px-28">
         <motion.h1
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -43,7 +43,13 @@ export default function HeroSection() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
         >
-          <button className="inline-flex items-center gap-2 px-6 py-3 bg-[#132046] hover:bg-[#1a2b63] text-white text-lg rounded-full transition-all shadow-md">
+          <button
+            onClick={() => {
+              const element = document.querySelector('#promoted');
+              if (element) element.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[#93c15f] hover:bg-[#5f8a3a] hover:scale-105 hover:shadow-lg text-white text-lg rounded-full transition-all shadow-md cursor-pointer"
+          >
             Explore Homes
             <ArrowRight className="w-5 h-5" />
           </button>
@@ -51,7 +57,7 @@ export default function HeroSection() {
       </div>
 
       {/* Arrows (optional, for slider control) */}
-      <div className="absolute inset-0 flex justify-between items-center px-6 md:px-10 z-20">
+      <div className="absolute inset-0 flex justify-between items-center px-6 md:px-10 z-5">
         <button className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition">
           <ArrowLeft className="w-5 h-5" />
         </button>

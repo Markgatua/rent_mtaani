@@ -51,7 +51,7 @@ const NavigationBar = ({ onJoinClick }) => {
   }, []);
 
   return (
-    <header className="bg-[#718ba1]/80 backdrop-blur-sm sticky top-0 z-40">
+    <header className="bg-[#718ba1]/80 backdrop-blur-sm fixed top-8 z-50 w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
@@ -78,7 +78,7 @@ const NavigationBar = ({ onJoinClick }) => {
                   }}
                   className={`flex items-center px-3 py-2 rounded-md ${
                     index === 0
-                      ? 'text-orange-300 hover:text-[#93c15f] hover:scale-105'
+                      ? 'text-white hover:text-[#93c15f] hover:scale-105'
                       : 'text-white hover:text-[#93c15f] hover:scale-105'
                   } transition-all duration-200 font-medium transform`}
                 >
@@ -151,7 +151,7 @@ const NavigationBar = ({ onJoinClick }) => {
                     onClick={() => handleNavClick(link.href)}
                     className={`text-left ${
                       index === 0
-                        ? 'text-orange-500 hover:text-orange-600'
+                        ? 'text-gray-700 hover:text-gray-600'
                         : 'text-gray-700 hover:text-gray-600'
                     } transition-colors duration-200 font-medium px-2 py-1`}
                   >
@@ -231,7 +231,7 @@ const NavigationBar = ({ onJoinClick }) => {
                   }}
                   className={`block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 font-medium ${
                     index === 0
-                      ? 'text-orange-500 hover:bg-orange-50 hover:text-orange-600'
+                      ? 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                       : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                   }`}
                 >

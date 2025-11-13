@@ -5,7 +5,7 @@ import { Phone, Mail, MapPin } from 'lucide-react'
 
 const TopBar = () => {
   return (
-    <div className="bg-[#93c15f] text-white py-2">
+    <div className="bg-[#93c15f] text-white py-2 fixed top-0 z-40 w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center text-sm">
           {/* Left side - Contact info */}
