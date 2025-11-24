@@ -1,6 +1,7 @@
 'use client'
+export const dynamic = 'force-dynamic'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -14,7 +15,8 @@ import { getApplicationsByUserId, createApplication } from '@/lib/applications'
 import NavigationBar from '@/components/NavigationBar'
 import TopBar from '@/components/TopBar'
 
-const TenantDashboard = () => {
+// Create a wrapper component that uses useSearchParams
+function TenantDashboardContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [searchQuery, setSearchQuery] = useState('')
@@ -821,4 +823,18 @@ const ApplicationCard = ({ application }) => {
   )
 }
 
-export default TenantDashboard
+// Main component with Suspense boundary
+export default function TenantDashboard() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#93c15f] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    }>
+      <TenantDashboardContent />
+    </Suspense>
+  )
+}
