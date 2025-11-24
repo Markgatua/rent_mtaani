@@ -1,16 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import NavigationBar from '@/components/NavigationBar'
 import TopBar from '@/components/TopBar'
 import SocialSidebar from '@/components/social/SocialSidebar'
 import { MapPin, Bed, Bath, Square, ArrowLeft } from 'lucide-react'
+import { getPropertyById, getAgentById, getFeaturedProperties } from '@/data/properties'
+import Footer from '@/components/Footer'
+import { getCurrentUser, isAuthenticated } from '@/lib/auth'
 
 export default function PropertyDetailsPage() {
   const params = useParams()
   const router = useRouter()
   const [enquiryModalOpen, setEnquiryModalOpen] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
   const [enquiryForm, setEnquiryForm] = useState({
     name: '',
     email: '',
@@ -18,113 +22,16 @@ export default function PropertyDetailsPage() {
     message: ''
   })
 
-  // Sample rental properties data (same as in the main page)
-  const rentalProperties = [
-    {
-      id: 1,
-      title: 'Modern 2BR Apartment',
-      location: 'Westlands, Nairobi',
-      price: 45000,
-      type: '2 Bedroom',
-      beds: 2,
-      baths: 2,
-      area: 1200,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg', '/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video1.mp4',
-      features: ['Parking', 'Security', 'Gym', 'Swimming Pool'],
-      description: 'Beautiful modern apartment in the heart of Westlands with stunning city views.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 2,
-      title: 'Executive 3BR Maisonette',
-      location: 'Kilimani, Nairobi',
-      price: 65000,
-      type: '3 Bedroom',
-      beds: 3,
-      baths: 3,
-      area: 1800,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: null,
-      features: ['Garden', 'Parking', 'Security', 'Servant Quarter'],
-      description: 'Spacious maisonette perfect for families, located in a quiet residential area.',
-      availability: 'available_soon',
-      vacateDate: '2026-01-15'
-    },
-    {
-      id: 3,
-      title: 'Cozy 1BR Studio',
-      location: 'Karen, Nairobi',
-      price: 35000,
-      type: '1 Bedroom',
-      beds: 1,
-      baths: 1,
-      area: 600,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: 'https://example.com/video3.mp4',
-      features: ['Parking', 'Security', 'Garden View'],
-      description: 'Compact and comfortable studio apartment ideal for young professionals.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 4,
-      title: 'Luxury 4BR Penthouse',
-      location: 'Parklands, Nairobi',
-      price: 120000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 4,
-      area: 2500,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg', '/images/aprtment.jpg'],
-      video: null,
-      features: ['Rooftop Terrace', 'Parking', 'Security', 'Concierge', 'Gym'],
-      description: 'Exclusive penthouse with panoramic views and premium amenities.',
-      availability: 'occupied',
-      vacateDate: null
-    },
-    {
-      id: 5,
-      title: 'Charming Bedsitter',
-      location: 'Eastlands, Nairobi',
-      price: 15000,
-      type: 'Bedsitter',
-      beds: 1,
-      baths: 1,
-      area: 300,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: null,
-      features: ['Security', 'Water'],
-      description: 'Affordable and well-maintained bedsitter perfect for students or young professionals.',
-      availability: 'available_soon',
-      vacateDate: '2026-02-01'
-    },
-    {
-      id: 6,
-      title: 'Family Townhouse',
-      location: 'Runda, Nairobi',
-      price: 85000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 3,
-      area: 2200,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video6.mp4',
-      features: ['Garden', 'Parking', 'Security', 'Borehole'],
-      description: 'Beautiful townhouse in a gated community, perfect for growing families.',
-      availability: 'available',
-      vacateDate: null
+  // Check if user is authenticated
+  useEffect(() => {
+    if (isAuthenticated()) {
+      const user = getCurrentUser()
+      setCurrentUser(user)
     }
-  ]
+  }, [])
 
-  const property = rentalProperties.find(p => p.id === parseInt(params.id))
+  // Get property from shared data
+  const property = getPropertyById(params.id)
 
   if (!property) {
     return (
@@ -142,13 +49,7 @@ export default function PropertyDetailsPage() {
     )
   }
 
-  const handleEnquirySubmit = (e) => {
-    e.preventDefault()
-    // Handle enquiry submission here
-    alert('Enquiry submitted successfully!')
-    setEnquiryModalOpen(false)
-    setEnquiryForm({ name: '', email: '', phone: '', message: '' })
-  }
+  const suggestions = getFeaturedProperties('rent').filter(p => p.id !== property.id).slice(0, 8)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -156,8 +57,7 @@ export default function PropertyDetailsPage() {
       <NavigationBar />
       <SocialSidebar />
 
-      {/* Back Button */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pt-40">
         <button
           onClick={() => router.push('/for-rent')}
           className="flex items-center text-[#718ba1] hover:text-[#718ba1]/80 mb-6"
@@ -168,7 +68,6 @@ export default function PropertyDetailsPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        {/* Property Title and Price */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">{property.title}</h1>
           <div className="flex items-center text-gray-600 mb-4">
@@ -176,13 +75,13 @@ export default function PropertyDetailsPage() {
             {property.location}
           </div>
           <div className="text-3xl font-bold text-[#718ba1] mb-6">
-            KSh {property.price.toLocaleString()}/month
+            KSh {property.price?.toLocaleString()}/month
           </div>
 
-          {property.availability === 'available_soon' && (
+          {property.availability === 'available_soon' && property.vacateDate && (
             <div className="bg-orange-100 border-l-4 border-orange-500 text-orange-700 p-4 mb-6">
               <div className="flex">
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   <svg className="h-5 w-5 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                   </svg>
@@ -197,7 +96,6 @@ export default function PropertyDetailsPage() {
           )}
         </div>
 
-        {/* Image Gallery */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
           {property.images.map((image, index) => (
             <div key={index} className="aspect-video">
@@ -210,7 +108,6 @@ export default function PropertyDetailsPage() {
           ))}
         </div>
 
-        {/* Video Section */}
         {property.video && (
           <div className="mb-12">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Property Video</h2>
@@ -227,9 +124,7 @@ export default function PropertyDetailsPage() {
           </div>
         )}
 
-        {/* Property Details */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-          {/* Main Details */}
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Property Details</h2>
 
@@ -251,7 +146,7 @@ export default function PropertyDetailsPage() {
               </div>
               <div className="text-center">
                 <div className="h-8 w-8 mx-auto mb-2 bg-[#718ba1] rounded-full flex items-center justify-center text-white font-bold">
-                  {property.type.split(' ')[0]}
+                  {property.type?.split(' ')[0]}
                 </div>
                 <div className="text-sm text-gray-600">Type</div>
               </div>
@@ -275,11 +170,114 @@ export default function PropertyDetailsPage() {
             </div>
           </div>
 
-          {/* Enquiry Section */}
           <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-lg p-6 sticky top-6 mb-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-3">Pricing & Fees</h3>
+              <div className="text-gray-700 mb-3">
+                <div className="flex justify-between mb-2">
+                  <div className="text-sm text-gray-600">Rent</div>
+                  <div className="font-semibold">KSh {property.price?.toLocaleString()}</div>
+                </div>
+                {property.deposit != null && (
+                  <div className="flex justify-between mb-2">
+                    <div className="text-sm text-gray-600">Deposit</div>
+                    <div className="font-semibold">KSh {property.deposit?.toLocaleString()}</div>
+                  </div>
+                )}
+
+                {property.pricingFees && (
+                  <div className="mt-2">
+                    {(() => {
+                      const feeLabels = {
+                        garbageFees: 'Garbage Fees',
+                        securityFees: 'Security Fees',
+                        waterDeposit: 'Water Deposit',
+                        keyReplacement: 'Key Replacement',
+                        paintingFee: 'Painting Fee',
+                        maintenanceFee: 'Maintenance Fee',
+                        cleaningFee: 'Cleaning Fee'
+                      }
+                      return Object.entries(property.pricingFees).map(([key, value]) => (
+                        <div key={key} className="flex justify-between text-sm text-gray-600">
+                          <div>{feeLabels[key] ?? key}</div>
+                          <div>KSh {Number(value).toLocaleString()}</div>
+                        </div>
+                      ))
+                    })()}
+                  </div>
+                )}
+              </div>
+
+              <h4 className="text-sm font-semibold text-gray-900 mt-4 mb-2">Key Details</h4>
+              <div className="text-sm text-gray-600">
+                {property.keyDetails?.unitType && (
+                  <div className="mb-1">🏠 {property.keyDetails.unitType}</div>
+                )}
+                {property.keyDetails?.locationName && (
+                  <div className="mb-1">📍 {property.keyDetails.locationName}</div>
+                )}
+                {property.keyDetails?.streetLandmark && (
+                  <div className="mb-1">🗺️ {property.keyDetails.streetLandmark}</div>
+                )}
+                {property.keyDetails?.managedBy && (
+                  <div className="mb-1">🏢 Managed By: {property.keyDetails.managedBy}</div>
+                )}
+              </div>
+
+              <div className="mt-4 border-t pt-4 text-sm text-gray-700">
+                {(() => {
+                  const agent = property.agentId ? getAgentById(property.agentId) : null
+                  if (agent) {
+                    return (
+                      <div className="flex items-center">
+                        {agent.logo && (
+                          <img src={agent.logo} alt={agent.name} className="h-10 w-10 rounded mr-3 object-contain" />
+                        )}
+                        <div>
+                          <div className="font-semibold">Managed by Agent</div>
+                          <div className="text-gray-600">{agent.name}</div>
+                        </div>
+                      </div>
+                    )
+                  }
+
+                  if (property.owner) {
+                    return (
+                      <div>
+                        <div className="font-semibold">Managed by Landlord</div>
+                        <div className="text-gray-600">{property.owner.name}</div>
+                        {property.owner.phone && <div className="text-gray-600">📞 {property.owner.phone}</div>}
+                        {property.owner.email && <div className="text-gray-600">✉️ {property.owner.email}</div>}
+                      </div>
+                    )
+                  }
+
+                  return (
+                    <div>
+                      <div className="font-semibold">Managed by Landlord</div>
+                      <div className="text-gray-600">Contact the listing owner for more details.</div>
+                    </div>
+                  )
+                })()}
+              </div>
+            </div>
+
             <div className="bg-white rounded-lg shadow-lg p-6 sticky top-6">
               <h3 className="text-xl font-bold text-gray-900 mb-4">Interested in this property?</h3>
               <p className="text-gray-600 mb-6">Contact us for more information or to schedule a viewing.</p>
+
+              <button
+                onClick={() => {
+                  if (isAuthenticated() && currentUser?.role === 'tenant') {
+                    router.push(`/dashboard/tenant?property=${params.id}&action=apply`)
+                  } else {
+                    router.push('/login?role=tenant&redirect=/for-rent/' + params.id)
+                  }
+                }}
+                className="w-full bg-[#93c15f] text-white py-3 rounded-lg hover:bg-[#7ba84f] transition-colors duration-200 font-semibold mb-3"
+              >
+                {currentUser?.role === 'tenant' ? 'Apply to Rent' : 'Rent Now'}
+              </button>
 
               <button
                 onClick={() => setEnquiryModalOpen(true)}
@@ -297,7 +295,27 @@ export default function PropertyDetailsPage() {
         </div>
       </div>
 
-      {/* Enquiry Modal */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">Discover More Properties</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {suggestions.map((p) => (
+            <div key={p.id} className="bg-white rounded-2xl shadow-md overflow-hidden border border-gray-100 cursor-pointer" onClick={() => router.push(`/for-rent/${p.id}`)}>
+              <div className="h-40 overflow-hidden">
+                <img src={p.image} alt={p.title} className="w-full h-full object-cover" />
+              </div>
+              <div className="p-4">
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">{p.title}</h3>
+                <div className="text-sm text-gray-600 mb-2">{p.location}</div>
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-700 font-bold">KSh {p.price.toLocaleString()}</div>
+                  <div className="text-xs text-gray-500">{p.beds}bd • {p.baths}ba</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {enquiryModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg max-w-md w-full mx-4">
@@ -368,6 +386,8 @@ export default function PropertyDetailsPage() {
           </div>
         </div>
       )}
+
+      <Footer />
     </div>
   )
 }

@@ -124,11 +124,11 @@ const Footer = () => {
                       Apartment Low to High
                     </a>
                   </li>
-                  <li>
+                  {/* <li>
                     <a href="/for-sale" className="text-gray-300 hover:text-[#93c15f] transition-colors">
                       Offices for Buy
                     </a>
-                  </li>
+                  </li> */} {/* Commented out - only dealing with rentals */}
                   <li>
                     <a href="/for-rent" className="text-gray-300 hover:text-[#93c15f] transition-colors">
                       Offices for Rent

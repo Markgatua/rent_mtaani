@@ -6,6 +6,7 @@ import NavigationBar from '@/components/NavigationBar'
 import TopBar from '@/components/TopBar'
 import SocialSidebar from '@/components/social/SocialSidebar'
 import { MapPin, Bed, Bath, Square, ArrowLeft } from 'lucide-react'
+import { getPropertyById } from '@/data/properties'
 
 export default function PropertySaleDetailsPage() {
   const params = useParams()
@@ -18,113 +19,8 @@ export default function PropertySaleDetailsPage() {
     message: ''
   })
 
-  // Sample sale properties data (same as in the main page)
-  const saleProperties = [
-    {
-      id: 1,
-      title: 'Modern 3BR Townhouse',
-      location: 'Kilimani, Nairobi',
-      price: 18500000,
-      type: '3 Bedroom',
-      beds: 3,
-      baths: 3,
-      area: 1800,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg', '/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video1.mp4',
-      features: ['Parking', 'Security', 'Garden', 'Servant Quarter'],
-      description: 'Beautiful modern townhouse in a quiet residential area of Kilimani.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 2,
-      title: 'Luxury 4BR Villa',
-      location: 'Karen, Nairobi',
-      price: 45000000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 4,
-      area: 3500,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: null,
-      features: ['Swimming Pool', 'Garden', 'Parking', 'Security', 'Borehole'],
-      description: 'Exclusive villa in Karen with stunning views and premium amenities.',
-      availability: 'available_soon',
-      vacateDate: '2026-03-15'
-    },
-    {
-      id: 3,
-      title: 'Executive 2BR Apartment',
-      location: 'Westlands, Nairobi',
-      price: 12500000,
-      type: '2 Bedroom',
-      beds: 2,
-      baths: 2,
-      area: 1200,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: 'https://example.com/video3.mp4',
-      features: ['Parking', 'Security', 'Gym', 'Concierge'],
-      description: 'Modern apartment in the heart of Westlands with city views.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 4,
-      title: 'Spacious 5BR Mansion',
-      location: 'Runda, Nairobi',
-      price: 75000000,
-      type: '5 Bedroom',
-      beds: 5,
-      baths: 5,
-      area: 5000,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg', '/images/aprtment.jpg'],
-      video: null,
-      features: ['Garden', 'Parking', 'Security', 'Swimming Pool', 'Home Theater'],
-      description: 'Magnificent mansion in Runda with extensive grounds and luxury features.',
-      availability: 'occupied',
-      vacateDate: null
-    },
-    {
-      id: 5,
-      title: 'Cozy 1BR Condo',
-      location: 'Parklands, Nairobi',
-      price: 8500000,
-      type: '1 Bedroom',
-      beds: 1,
-      baths: 1,
-      area: 650,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: null,
-      features: ['Parking', 'Security', 'Gym'],
-      description: 'Compact and stylish condo perfect for first-time buyers.',
-      availability: 'available_soon',
-      vacateDate: '2026-04-01'
-    },
-    {
-      id: 6,
-      title: 'Family 4BR Bungalow',
-      location: 'Lavington, Nairobi',
-      price: 28000000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 3,
-      area: 2800,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video6.mp4',
-      features: ['Garden', 'Parking', 'Security', 'Borehole'],
-      description: 'Spacious family bungalow in a family-friendly neighborhood.',
-      availability: 'available',
-      vacateDate: null
-    }
-  ]
-
-  const property = saleProperties.find(p => p.id === parseInt(params.id))
+  // Get property from shared data
+  const property = getPropertyById(params.id)
 
   if (!property) {
     return (
@@ -157,7 +53,7 @@ export default function PropertySaleDetailsPage() {
       <SocialSidebar />
 
       {/* Back Button */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pt-40">
         <button
           onClick={() => router.push('/for-sale')}
           className="flex items-center text-[#718ba1] hover:text-[#718ba1]/80 mb-6"
@@ -280,6 +176,16 @@ export default function PropertySaleDetailsPage() {
             <div className="bg-white rounded-lg shadow-lg p-6 sticky top-6">
               <h3 className="text-xl font-bold text-gray-900 mb-4">Interested in this property?</h3>
               <p className="text-gray-600 mb-6">Contact us for more information or to schedule a viewing.</p>
+
+              <button
+                onClick={() => {
+                  // TODO: Navigate to login page, then to dashboard
+                  router.push('/login')
+                }}
+                className="w-full bg-[#93c15f] text-white py-3 rounded-lg hover:bg-[#7ba84f] transition-colors duration-200 font-semibold mb-3"
+              >
+                Buy Now
+              </button>
 
               <button
                 onClick={() => setEnquiryModalOpen(true)}

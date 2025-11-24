@@ -1,31 +1,42 @@
 'use client'
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
 import { MapPin } from 'lucide-react'
 
 const ExploreCities = () => {
+  const router = useRouter()
+  
   const cities = [
     {
       name: 'Nairobi',
+      slug: 'nairobi',
       properties: '1,234',
       image: '/nai.webp'
     },
     {
       name: 'Mombasa',
+      slug: 'mombasa',
       properties: '856',
       image: '/nai2.jpg'
     },
     {
       name: 'Kisumu',
+      slug: 'kisumu',
       properties: '642',
       image: '/nai.webp'
     },
     {
       name: 'Nakuru',
+      slug: 'nakuru',
       properties: '523',
       image: '/nai2.jpg'
     }
   ]
+
+  const handleCityClick = (city) => {
+    router.push(`/explore/${city.slug}`)
+  }
 
   return (
     <section className="py-16 bg-gray-50">
@@ -38,6 +49,7 @@ const ExploreCities = () => {
           {cities.map((city, index) => (
             <div
               key={index}
+              onClick={() => handleCityClick(city)}
               className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer group"
             >
               <div className="relative h-48 bg-gray-200">

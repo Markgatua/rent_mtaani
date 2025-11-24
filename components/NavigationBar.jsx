@@ -9,7 +9,11 @@ const NavigationBar = ({ onJoinClick }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+  const [scrollStartTime, setScrollStartTime] = useState(null);
   const dropdownRef = useRef(null);
+  const hideTimeoutRef = useRef(null);
 
   const navLinks = [
     { href: '/', label: 'Home' },
@@ -17,12 +21,12 @@ const NavigationBar = ({ onJoinClick }) => {
       label: 'Listing',
       hasDropdown: true,
       dropdownItems: [
-        { href: '/for-sale', label: 'For Sale' },
+        // { href: '/for-sale', label: 'For Sale' }, // Commented out - only dealing with rentals
         { href: '/for-rent', label: 'For Rent' }
       ]
     },
     { href: '#property', label: 'Property' },
-    { href: '#blog', label: 'Blog' },
+    { href: '/blog', label: 'Blog' },
     { href: '#aboutus', label: 'About us' },
   ];
 
@@ -50,8 +54,67 @@ const NavigationBar = ({ onJoinClick }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const scrollDelta = currentScrollY - lastScrollY;
+      
+      // Clear any existing timeout
+      if (hideTimeoutRef.current) {
+        clearTimeout(hideTimeoutRef.current);
+      }
+      
+      // At the top of the page
+      if (currentScrollY < 10) {
+        setIsVisible(true);
+        setScrollStartTime(null);
+        return;
+      }
+      
+      // When scrolling starts from top (first scroll down)
+      if (scrollDelta > 0 && lastScrollY < 50 && !scrollStartTime) {
+        setScrollStartTime(Date.now());
+        setIsVisible(false);
+        
+        // Reappear after a brief moment (300ms)
+        hideTimeoutRef.current = setTimeout(() => {
+          setIsVisible(true);
+          setScrollStartTime(null);
+        }, 300);
+      }
+      // Continue scrolling - keep visible
+      else if (currentScrollY > 50) {
+        setIsVisible(true);
+        setScrollStartTime(null);
+      }
+      // Scrolling up - always visible
+      else if (scrollDelta < 0) {
+        setIsVisible(true);
+        setScrollStartTime(null);
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (hideTimeoutRef.current) {
+        clearTimeout(hideTimeoutRef.current);
+      }
+    };
+  }, [lastScrollY, scrollStartTime]);
+
   return (
-    <header className="bg-[#718ba1]/80 backdrop-blur-sm fixed top-8 z-50 w-full">
+    <header 
+      className={`bg-[#718ba1]/80 backdrop-blur-sm fixed top-8 z-50 w-full transition-all duration-500 ease-out ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-full pointer-events-none'
+      }`}
+      style={{
+        transformOrigin: 'top center',
+        boxShadow: isVisible ? '0 4px 6px -1px rgba(0, 0, 0, 0.1)' : 'none',
+      }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
@@ -109,10 +172,13 @@ const NavigationBar = ({ onJoinClick }) => {
 
           {/* Desktop Right Section */}
           <div className="hidden md:flex items-center space-x-6">
-            <div className="flex items-center text-white">
+            <button
+              onClick={() => router.push('/login')}
+              className="flex items-center text-white hover:text-[#93c15f] transition-colors cursor-pointer"
+            >
               <User className="h-5 w-5 mr-2" />
               Login / Register
-            </div>
+            </button>
             <button
               onClick={onJoinClick}
               className="flex items-center bg-[#93c15f] border border-[#93c15f] text-white px-4 py-2 rounded-full hover:bg-[#7ba84f] hover:border-[#7ba84f] transition-colors duration-200 font-medium"
@@ -173,10 +239,16 @@ const NavigationBar = ({ onJoinClick }) => {
                 </div>
               ))}
 
-              <div className="text-left text-gray-700 px-2 py-1 flex items-center">
+              <button
+                onClick={() => {
+                  router.push('/login');
+                  setIsMobileMenuOpen(false);
+                }}
+                className="text-left text-gray-700 px-2 py-1 flex items-center hover:text-[#93c15f] transition-colors w-full"
+              >
                 <User className="h-5 w-5 mr-2" />
                 Login / Register
-              </div>
+              </button>
               <button
                 onClick={() => {
                   onJoinClick();
@@ -241,10 +313,16 @@ const NavigationBar = ({ onJoinClick }) => {
             </nav>
 
             <div className="mt-8 space-y-4">
-              <div className="flex items-center px-4 py-3 text-gray-700">
+              <button
+                onClick={() => {
+                  router.push('/login');
+                  setIsSidebarOpen(false);
+                }}
+                className="w-full flex items-center px-4 py-3 text-gray-700 hover:bg-gray-50 hover:text-[#93c15f] transition-colors rounded-lg"
+              >
                 <User className="h-5 w-5 mr-3" />
                 <span>Login / Register</span>
-              </div>
+              </button>
               <button
                 onClick={() => {
                   onJoinClick();

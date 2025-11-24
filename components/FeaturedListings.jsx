@@ -1,236 +1,351 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { Heart, Share2, GitCompare, Bed, Bath, Square, ChevronLeft, ChevronRight } from 'lucide-react'
+import { getFeaturedProperties, getPropertyById } from '@/data/properties'
 
 const FeaturedListings = () => {
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const router = useRouter()
   const [isAutoPlaying, setIsAutoPlaying] = useState(true)
+  const [favorites, setFavorites] = useState(new Set())
+  const [shareMessage, setShareMessage] = useState('')
+  const [isTransitioning, setIsTransitioning] = useState(true)
+  const [cardWidth, setCardWidth] = useState('calc((100% - 80px - 72px) / 4)')
+  const [slideDistance, setSlideDistance] = useState(0)
+  const carouselRef = React.useRef(null)
+  const containerRef = React.useRef(null)
 
-  const listings = [
-    {
-      id: 1,
-      image: '/images/aprtment.jpg',
-      price: 'KSh 250,000',
-      period: '/ mo',
-      address: '123 Luxury Street, Nairobi',
-      beds: 3,
-      baths: 2,
-      sqft: '2,500',
-      featured: true
-    },
-    {
-      id: 2,
-      image: '/images/new-appartment.jpg',
-      price: 'KSh 180,000',
-      period: '/ mo',
-      address: '456 Modern Avenue, Westlands',
-      beds: 2,
-      baths: 2,
-      sqft: '1,800',
-      featured: true
-    },
-    {
-      id: 3,
-      image: '/images/aprtment.jpg',
-      price: 'KSh 350,000',
-      period: '/ mo',
-      address: '789 Premium Road, Runda',
-      beds: 4,
-      baths: 3,
-      sqft: '3,200',
-      featured: true
-    },
-    {
-      id: 4,
-      image: '/images/new-appartment.jpg',
-      price: 'KSh 120,000',
-      period: '/ mo',
-      address: '321 Executive Lane, Kilimani',
-      beds: 2,
-      baths: 1,
-      sqft: '1,500',
-      featured: true
-    },
-    {
-      id: 5,
-      image: '/images/aprtment.jpg',
-      price: 'KSh 280,000',
-      period: '/ mo',
-      address: '555 Parkview Estate, Karen',
-      beds: 3,
-      baths: 2,
-      sqft: '2,800',
-      featured: true
-    },
-    {
-      id: 6,
-      image: '/images/new-appartment.jpg',
-      price: 'KSh 200,000',
-      period: '/ mo',
-      address: '789 Riverside Drive, Lavington',
-      beds: 2,
-      baths: 2,
-      sqft: '2,000',
-      featured: true
-    },
-    {
-      id: 7,
-      image: '/images/aprtment.jpg',
-      price: 'KSh 420,000',
-      period: '/ mo',
-      address: '234 Golf Course Road, Muthaiga',
-      beds: 5,
-      baths: 4,
-      sqft: '4,500',
-      featured: true
-    },
-    {
-      id: 8,
-      image: '/images/new-appartment.jpg',
-      price: 'KSh 150,000',
-      period: '/ mo',
-      address: '678 Business Park, Upper Hill',
-      beds: 2,
-      baths: 1,
-      sqft: '1,600',
-      featured: true
-    }
-  ]
+  // Get featured properties from shared data and format for carousel
+  // Filter to only show rental properties (commented out sale properties)
+  const listings = getFeaturedProperties()
+    .filter(property => property.category === 'rent') // Only show rental properties
+    .map(property => ({
+      id: property.id,
+      image: property.image,
+      price: `KSh ${property.price.toLocaleString()}${property.period}`, // Only rentals now, so always use rent format
+      period: property.period,
+      address: property.address,
+      beds: property.beds,
+      baths: property.baths,
+      sqft: property.sqft,
+      featured: property.featured,
+      category: property.category
+    }))
 
   const itemsPerView = 4
-  const cardWidth = 100 / itemsPerView // Percentage width per card
-  const gapWidth = 1.5 // Gap in percentage (24px gap / container width)
-  const slideDistance = cardWidth + gapWidth
-  const maxIndex = Math.max(0, listings.length - itemsPerView)
+  const gap = 24 // Gap in pixels
+  const containerPadding = 80 // Total horizontal padding (40px each side)
+  
+  // Create infinite loop by duplicating items
+  const duplicatedListings = [...listings, ...listings, ...listings]
+  const totalItems = listings.length
+  const startOffset = totalItems // Start at the first set of duplicated items
+  
+  // Initialize at the middle set (startOffset)
+  const [actualIndex, setActualIndex] = useState(startOffset)
+
+  // Calculate card width and slide distance
+  useEffect(() => {
+    const calculateDimensions = () => {
+      if (!containerRef.current) return
+      const containerWidth = containerRef.current.offsetWidth - containerPadding
+      const calculatedCardWidth = (containerWidth - (gap * (itemsPerView - 1))) / itemsPerView
+      setCardWidth(`${calculatedCardWidth}px`)
+      setSlideDistance(calculatedCardWidth + gap)
+    }
+
+    // Initial calculation
+    const timer = setTimeout(calculateDimensions, 100)
+    window.addEventListener('resize', calculateDimensions)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('resize', calculateDimensions)
+    }
+  }, [])
 
   useEffect(() => {
     if (!isAutoPlaying) return
 
     const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1))
+      setActualIndex((prev) => {
+        const next = prev + 1
+        // If we've reached the end of the duplicated items, jump to start
+        if (next >= startOffset + totalItems) {
+          setTimeout(() => {
+            setIsTransitioning(false)
+            setActualIndex(startOffset)
+            setTimeout(() => setIsTransitioning(true), 50)
+          }, 500)
+          return next
+        }
+        return next
+      })
     }, 4000) // Auto-slide every 4 seconds
 
     return () => clearInterval(interval)
-  }, [isAutoPlaying, maxIndex])
+  }, [isAutoPlaying, startOffset, totalItems])
+
+  // Handle seamless loop when reaching boundaries
+  useEffect(() => {
+    if (actualIndex >= startOffset + totalItems) {
+      // Reached end, jump to start without animation
+      setTimeout(() => {
+        setIsTransitioning(false)
+        setActualIndex(startOffset)
+        setTimeout(() => setIsTransitioning(true), 50)
+      }, 500)
+    } else if (actualIndex < startOffset) {
+      // Reached beginning, jump to end without animation
+      setTimeout(() => {
+        setIsTransitioning(false)
+        setActualIndex(startOffset + totalItems - 1)
+        setTimeout(() => setIsTransitioning(true), 50)
+      }, 500)
+    }
+  }, [actualIndex, startOffset, totalItems])
 
   const nextSlide = () => {
-    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1))
     setIsAutoPlaying(false)
+    setActualIndex((prev) => prev + 1)
   }
 
   const prevSlide = () => {
-    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1))
     setIsAutoPlaying(false)
+    setActualIndex((prev) => prev - 1)
+  }
+
+  const toggleFavorite = (listingId) => {
+    setFavorites((prev) => {
+      const newFavorites = new Set(prev)
+      if (newFavorites.has(listingId)) {
+        newFavorites.delete(listingId)
+      } else {
+        newFavorites.add(listingId)
+      }
+      return newFavorites
+    })
+  }
+
+  const handleShare = async (listing) => {
+    const property = getPropertyById(listing.id)
+    const route = '/for-rent' // Only rentals now, so always use /for-rent
+    const shareData = {
+      title: property ? property.title : `Property at ${listing.address}`,
+      text: `Check out this property: ${listing.address} - ${listing.price}${listing.period || ''}`,
+      url: typeof window !== 'undefined' ? `${window.location.origin}${route}/${listing.id}` : ''
+    }
+
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData)
+        setShareMessage('Shared successfully!')
+        setTimeout(() => setShareMessage(''), 2000)
+      } else {
+        // Fallback: Copy to clipboard
+        const textToCopy = `${shareData.title}\n${shareData.text}\n${shareData.url}`
+        await navigator.clipboard.writeText(textToCopy)
+        setShareMessage('Link copied to clipboard!')
+        setTimeout(() => setShareMessage(''), 2000)
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        // Fallback: Copy to clipboard
+        const textToCopy = `${shareData.title}\n${shareData.text}\n${shareData.url}`
+        await navigator.clipboard.writeText(textToCopy)
+        setShareMessage('Link copied to clipboard!')
+        setTimeout(() => setShareMessage(''), 2000)
+      }
+    }
+  }
+
+  const handleRepost = async (listing) => {
+    const property = getPropertyById(listing.id)
+    const route = '/for-rent' // Only rentals now, so always use /for-rent
+    const shareText = `Reposting: ${listing.address} - ${listing.price}${listing.period || ''}`
+    const url = typeof window !== 'undefined' ? `${window.location.origin}${route}/${listing.id}` : ''
+    
+    // Open share dialog with repost context
+    const shareData = {
+      title: `Repost: ${listing.address}`,
+      text: shareText,
+      url: url
+    }
+
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData)
+        setShareMessage('Reposted successfully!')
+        setTimeout(() => setShareMessage(''), 2000)
+      } else {
+        // Fallback: Copy to clipboard
+        const textToCopy = `${shareText}\n${url}`
+        await navigator.clipboard.writeText(textToCopy)
+        setShareMessage('Repost link copied!')
+        setTimeout(() => setShareMessage(''), 2000)
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        const textToCopy = `${shareText}\n${url}`
+        await navigator.clipboard.writeText(textToCopy)
+        setShareMessage('Repost link copied!')
+        setTimeout(() => setShareMessage(''), 2000)
+      }
+    }
   }
 
   return (
-    <section className="py-16 bg-white">
+    <section className="pt-16 pb-24 bg-gradient-to-b from-white to-gray-50">
       <div className="max-w-[95%] mx-auto px-2 sm:px-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-left mb-12 text-gray-900">
-          Discover Our Featured Listings
-        </h2>
+        {shareMessage && (
+          <div className="fixed top-20 right-4 bg-[#93c15f] text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in">
+            {shareMessage}
+          </div>
+        )}
+        <div className="mb-12">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-left mb-3 text-gray-900">
+            Discover Our Featured Listings
+          </h2>
+          <div className="h-1 w-24 bg-gradient-to-r from-[#93c15f] to-[#718ba1] rounded-full"></div>
+        </div>
         
         <div className="relative">
-          {/* Navigation Arrows */}
+          {/* Navigation Arrows - Modern Design */}
           <button
             onClick={prevSlide}
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 hover:bg-[#93c15f] hover:text-white transition-colors"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 bg-white/95 backdrop-blur-sm shadow-xl rounded-full p-3 hover:bg-[#93c15f] hover:text-white transition-all duration-300 hover:scale-110 border border-gray-100"
             aria-label="Previous listings"
           >
             <ChevronLeft size={24} />
           </button>
           <button
             onClick={nextSlide}
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-2 hover:bg-[#93c15f] hover:text-white transition-colors"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 bg-white/95 backdrop-blur-sm shadow-xl rounded-full p-3 hover:bg-[#93c15f] hover:text-white transition-all duration-300 hover:scale-110 border border-gray-100"
             aria-label="Next listings"
           >
             <ChevronRight size={24} />
           </button>
 
           {/* Carousel Container */}
-          <div className="overflow-hidden px-10">
+          <div ref={containerRef} className="overflow-hidden px-12 pb-8">
             <div
-              className="flex gap-6 transition-transform duration-500 ease-in-out"
+              ref={carouselRef}
+              className="flex"
               style={{
-                transform: `translateX(-${currentIndex * slideDistance}%)`
+                transform: `translateX(-${actualIndex * slideDistance}px)`,
+                transition: isTransitioning ? 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1)' : 'none',
+                gap: `${gap}px`
               }}
             >
-              {listings.map((listing) => (
+              {duplicatedListings.map((listing, index) => {
+                const route = '/for-rent'
+                return (
                 <div
-                  key={listing.id}
-                  className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow flex-shrink-0"
-                  style={{ width: `${cardWidth}%` }}
+                  key={`${listing.id}-${index}`}
+                  onClick={() => router.push(`${route}/${listing.id}`)}
+                  className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 shrink-0 cursor-pointer group transform hover:-translate-y-2 border border-gray-100"
+                  style={{ width: cardWidth, minWidth: cardWidth }}
                 >
-                <div className="relative">
-                  <img
-                    src={listing.image}
-                    alt={listing.address}
-                    className="w-full h-48 object-cover"
-                  />
+                <div className="relative overflow-hidden">
+                  <div className="relative h-64 overflow-hidden">
+                    <img
+                      src={listing.image}
+                      alt={listing.address}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  </div>
                   {listing.featured && (
-                    <span className="absolute top-4 left-4 bg-[#93c15f] text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    <span className="absolute top-4 left-4 bg-gradient-to-r from-[#93c15f] to-[#7ba84f] text-white px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg">
                       Featured
                     </span>
                   )}
-                  <div className="absolute top-4 right-4 flex gap-2">
-                    <button className="bg-white/90 hover:bg-white p-2 rounded-full transition-colors">
-                      <Heart size={18} className="text-gray-700" />
+                  <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleFavorite(listing.id)
+                      }}
+                      className="bg-white/95 backdrop-blur-sm hover:bg-white p-2.5 rounded-full transition-all duration-300 hover:scale-110 shadow-lg"
+                      aria-label="Add to favorites"
+                    >
+                      <Heart 
+                        size={18} 
+                        className={favorites.has(listing.id) ? "text-red-500 fill-red-500" : "text-gray-700"} 
+                      />
                     </button>
-                    <button className="bg-white/90 hover:bg-white p-2 rounded-full transition-colors">
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleShare(listing)
+                      }}
+                      className="bg-white/95 backdrop-blur-sm hover:bg-white p-2.5 rounded-full transition-all duration-300 hover:scale-110 shadow-lg"
+                      aria-label="Share property"
+                    >
                       <Share2 size={18} className="text-gray-700" />
                     </button>
-                    <button className="bg-white/90 hover:bg-white p-2 rounded-full transition-colors">
+                    <button 
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleRepost(listing)
+                      }}
+                      className="bg-white/95 backdrop-blur-sm hover:bg-white p-2.5 rounded-full transition-all duration-300 hover:scale-110 shadow-lg"
+                      aria-label="Repost property"
+                    >
                       <GitCompare size={18} className="text-gray-700" />
                     </button>
                   </div>
                 </div>
                 
-                <div className="p-6">
-                  <div className="flex items-baseline mb-2">
+                <div className="p-6 bg-white">
+                  <div className="flex items-baseline mb-3">
                     <span className="text-2xl font-bold text-gray-900">{listing.price}</span>
-                    <span className="text-gray-600 ml-1">{listing.period}</span>
+                    <span className="text-gray-500 ml-1 text-sm">{listing.period}</span>
                   </div>
                   
-                  <p className="text-gray-600 mb-4">{listing.address}</p>
+                  <p className="text-gray-600 mb-5 font-medium line-clamp-2">{listing.address}</p>
                   
-                  <div className="flex items-center gap-4 text-gray-600 text-sm">
-                    <div className="flex items-center gap-1">
-                      <Bed size={16} />
-                      <span>{listing.beds}</span>
+                  <div className="flex items-center gap-6 pt-4 border-t border-gray-100">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Bed size={18} className="text-[#718ba1]" />
+                      <span className="font-medium">{listing.beds}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Bath size={16} />
-                      <span>{listing.baths}</span>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Bath size={18} className="text-[#718ba1]" />
+                      <span className="font-medium">{listing.baths}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Square size={16} />
-                      <span>{listing.sqft} sqft</span>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Square size={18} className="text-[#718ba1]" />
+                      <span className="font-medium">{listing.sqft} sqft</span>
                     </div>
                   </div>
                 </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </div>
 
-          {/* Dots Indicator */}
-          <div className="flex justify-center gap-2 mt-8">
-            {Array.from({ length: maxIndex + 1 }).map((_, index) => (
-              <button
-                key={index}
-                onClick={() => {
-                  setCurrentIndex(index)
-                  setIsAutoPlaying(false)
-                }}
-                className={`h-2 rounded-full transition-all ${
-                  currentIndex === index
-                    ? 'bg-[#93c15f] w-8'
-                    : 'bg-gray-300 w-2 hover:bg-gray-400'
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
+          {/* Dots Indicator - Modern Design */}
+          <div className="flex justify-center gap-2 mt-10">
+            {listings.map((_, index) => {
+              const displayIndex = ((actualIndex - startOffset) % totalItems + totalItems) % totalItems
+              return (
+                <button
+                  key={index}
+                  onClick={() => {
+                    setIsAutoPlaying(false)
+                    setActualIndex(startOffset + index)
+                  }}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    displayIndex === index
+                      ? 'bg-gradient-to-r from-[#93c15f] to-[#7ba84f] w-10 shadow-lg'
+                      : 'bg-gray-300 w-2.5 hover:bg-gray-400 hover:w-6'
+                  }`}
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              )
+            })}
           </div>
         </div>
       </div>

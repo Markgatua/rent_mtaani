@@ -3,56 +3,23 @@
 import React from 'react'
 import { useRouter } from 'next/navigation'
 import { Bed, Bath, Square, MapPin, ArrowRight } from 'lucide-react'
+import { getSaleProperties } from '@/data/properties'
 
 const ForSalePreview = () => {
   const router = useRouter()
 
-  const saleProperties = [
-    {
-      id: 1,
-      title: 'Modern 3BR Townhouse',
-      location: 'Kilimani, Nairobi',
-      price: 18500000,
-      beds: 3,
-      baths: 3,
-      area: 1800,
-      image: '/images/new-appartment.jpg',
-      availability: 'available'
-    },
-    {
-      id: 2,
-      title: 'Luxury 4BR Villa',
-      location: 'Karen, Nairobi',
-      price: 45000000,
-      beds: 4,
-      baths: 4,
-      area: 3500,
-      image: '/images/aprtment.jpg',
-      availability: 'available_soon'
-    },
-    {
-      id: 3,
-      title: 'Executive 2BR Apartment',
-      location: 'Westlands, Nairobi',
-      price: 12500000,
-      beds: 2,
-      baths: 2,
-      area: 1200,
-      image: '/images/new-appartment.jpg',
-      availability: 'available'
-    },
-    {
-      id: 4,
-      title: 'Spacious 5BR Mansion',
-      location: 'Runda, Nairobi',
-      price: 75000000,
-      beds: 5,
-      baths: 5,
-      area: 5000,
-      image: '/images/aprtment.jpg',
-      availability: 'available'
-    }
-  ]
+  // Get sale properties from shared data
+  const saleProperties = getSaleProperties().slice(0, 4).map(property => ({
+    id: property.id,
+    title: property.title,
+    location: property.location,
+    price: property.price,
+    beds: property.beds,
+    baths: property.baths,
+    area: property.area,
+    image: property.image,
+    availability: property.availability
+  }))
 
   const handleViewMore = () => {
     router.push('/for-sale')

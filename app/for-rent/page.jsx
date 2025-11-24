@@ -7,7 +7,8 @@ import TopBar from '@/components/TopBar'
 import SplitHero from '@/components/SplitHero'
 import SignInModal from '@/components/SignInModal'
 import SocialSidebar from '@/components/social/SocialSidebar'
-import { Search, MapPin, Bed, Bath, Square, Filter } from 'lucide-react'
+import { Search, MapPin, Bed, Bath, Square, Filter, ChevronLeft, ChevronRight } from 'lucide-react'
+import { getRentalProperties } from '@/data/properties'
 
 export default function ForRentPage() {
   const router = useRouter()
@@ -16,116 +17,14 @@ export default function ForRentPage() {
   const [selectedType, setSelectedType] = useState('')
   const [selectedLocation, setSelectedLocation] = useState('')
   const [priceRange, setPriceRange] = useState({ min: '', max: '' })
-  const [showAll, setShowAll] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
 
-  // Sample rental properties data
-  const rentalProperties = [
-    {
-      id: 1,
-      title: 'Modern 2BR Apartment',
-      location: 'Westlands, Nairobi',
-      price: 45000,
-      type: '2 Bedroom',
-      beds: 2,
-      baths: 2,
-      area: 1200,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg', '/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video1.mp4',
-      features: ['Parking', 'Security', 'Gym', 'Swimming Pool'],
-      description: 'Beautiful modern apartment in the heart of Westlands with stunning city views.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 2,
-      title: 'Executive 3BR Maisonette',
-      location: 'Kilimani, Nairobi',
-      price: 65000,
-      type: '3 Bedroom',
-      beds: 3,
-      baths: 3,
-      area: 1800,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: null,
-      features: ['Garden', 'Parking', 'Security', 'Servant Quarter'],
-      description: 'Spacious maisonette perfect for families, located in a quiet residential area.',
-      availability: 'available_soon',
-      vacateDate: '2026-01-15'
-    },
-    {
-      id: 3,
-      title: 'Cozy 1BR Studio',
-      location: 'Karen, Nairobi',
-      price: 35000,
-      type: '1 Bedroom',
-      beds: 1,
-      baths: 1,
-      area: 600,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: 'https://example.com/video3.mp4',
-      features: ['Parking', 'Security', 'Garden View'],
-      description: 'Compact and comfortable studio apartment ideal for young professionals.',
-      availability: 'available',
-      vacateDate: null
-    },
-    {
-      id: 4,
-      title: 'Luxury 4BR Penthouse',
-      location: 'Parklands, Nairobi',
-      price: 120000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 4,
-      area: 2500,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg', '/images/aprtment.jpg'],
-      video: null,
-      features: ['Rooftop Terrace', 'Parking', 'Security', 'Concierge', 'Gym'],
-      description: 'Exclusive penthouse with panoramic views and premium amenities.',
-      availability: 'occupied',
-      vacateDate: null
-    },
-    {
-      id: 5,
-      title: 'Charming Bedsitter',
-      location: 'Eastlands, Nairobi',
-      price: 15000,
-      type: 'Bedsitter',
-      beds: 1,
-      baths: 1,
-      area: 300,
-      image: '/images/new-appartment.jpg',
-      images: ['/images/new-appartment.jpg'],
-      video: null,
-      features: ['Security', 'Water'],
-      description: 'Affordable and well-maintained bedsitter perfect for students or young professionals.',
-      availability: 'available_soon',
-      vacateDate: '2026-02-01'
-    },
-    {
-      id: 6,
-      title: 'Family Townhouse',
-      location: 'Runda, Nairobi',
-      price: 85000,
-      type: '4 Bedroom',
-      beds: 4,
-      baths: 3,
-      area: 2200,
-      image: '/images/aprtment.jpg',
-      images: ['/images/aprtment.jpg', '/images/new-appartment.jpg'],
-      video: 'https://example.com/video6.mp4',
-      features: ['Garden', 'Parking', 'Security', 'Borehole'],
-      description: 'Beautiful townhouse in a gated community, perfect for growing families.',
-      availability: 'available',
-      vacateDate: null
-    }
-  ]
+  // Get rental properties from shared data
+  const rentalProperties = getRentalProperties()
 
-  const propertyTypes = ['Bedsitter', '1 Bedroom', '2 Bedroom', '3 Bedroom', '4 Bedroom', '5+ Bedroom']
-  const locations = ['Nairobi', 'Nakuru', 'Mombasa', 'Kisumu', 'Eldoret', 'Thika', 'Naivasha']
+  // Dynamically generate property types and locations from the data
+  const propertyTypes = [...new Set(rentalProperties.map(p => p.type))].sort()
+  const locations = [...new Set(rentalProperties.map(p => p.location.split(',')[1]?.trim() || p.location.split(',')[0]?.trim() || p.location))].sort()
 
   const filteredProperties = rentalProperties.filter(property => {
     const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -138,12 +37,31 @@ export default function ForRentPage() {
     return matchesSearch && matchesType && matchesLocation && matchesPrice
   })
 
-  const displayedProperties = showAll ? filteredProperties : filteredProperties.slice(0, 2)
+  // Pagination logic
+  const itemsPerPage = 15
+  const totalPages = Math.ceil(filteredProperties.length / itemsPerPage)
+  const startIndex = (currentPage - 1) * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const displayedProperties = filteredProperties.slice(startIndex, endIndex)
 
-  // Debug logs
-  console.log('showAll:', showAll)
-  console.log('filteredProperties.length:', filteredProperties.length)
-  console.log('condition:', !showAll && filteredProperties.length > 3)
+  // Reset to page 1 when filters change
+  const handleFilterChange = () => {
+    setCurrentPage(1)
+  }
+
+  const handlePrevious = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const handleNext = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -174,7 +92,10 @@ export default function ForRentPage() {
                   type="text"
                   placeholder="Search properties..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value)
+                    handleFilterChange()
+                  }}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
               </div>
@@ -184,7 +105,10 @@ export default function ForRentPage() {
                 <Bed className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
                 <select
                   value={selectedType}
-                  onChange={(e) => setSelectedType(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedType(e.target.value)
+                    handleFilterChange()
+                  }}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
                 >
                   <option value="">Property Type</option>
@@ -199,7 +123,10 @@ export default function ForRentPage() {
                 <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
                 <select
                   value={selectedLocation}
-                  onChange={(e) => setSelectedLocation(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedLocation(e.target.value)
+                    handleFilterChange()
+                  }}
                   className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
                 >
                   <option value="">Location</option>
@@ -215,14 +142,20 @@ export default function ForRentPage() {
                   type="number"
                   placeholder="Min Price"
                   value={priceRange.min}
-                  onChange={(e) => setPriceRange({...priceRange, min: e.target.value})}
+                  onChange={(e) => {
+                    setPriceRange({...priceRange, min: e.target.value})
+                    handleFilterChange()
+                  }}
                   className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                 />
                 <input
                   type="number"
                   placeholder="Max Price"
                   value={priceRange.max}
-                  onChange={(e) => setPriceRange({...priceRange, max: e.target.value})}
+                  onChange={(e) => {
+                    setPriceRange({...priceRange, max: e.target.value})
+                    handleFilterChange()
+                  }}
                   className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
                 />
               </div>
@@ -315,13 +248,37 @@ export default function ForRentPage() {
             ))}
           </div>
 
-          {!showAll && filteredProperties.length > 2 && (
-            <div className="text-center mt-12">
+          {/* Pagination Controls */}
+          {filteredProperties.length > itemsPerPage && (
+            <div className="flex justify-center items-center gap-4 mt-12">
               <button
-                onClick={() => setShowAll(true)}
-                className="bg-[#718ba1] text-white px-8 py-3 rounded-lg hover:bg-[#718ba1]/80 transition-colors duration-200 font-semibold"
+                onClick={handlePrevious}
+                disabled={currentPage === 1}
+                className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-colors duration-200 ${
+                  currentPage === 1
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-[#718ba1] text-white hover:bg-[#718ba1]/80'
+                }`}
               >
-                View More
+                <ChevronLeft className="h-5 w-5" />
+                Previous
+              </button>
+              
+              <div className="text-gray-700 font-medium">
+                Page {currentPage} of {totalPages}
+              </div>
+              
+              <button
+                onClick={handleNext}
+                disabled={currentPage === totalPages}
+                className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-colors duration-200 ${
+                  currentPage === totalPages
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-[#718ba1] text-white hover:bg-[#718ba1]/80'
+                }`}
+              >
+                Next
+                <ChevronRight className="h-5 w-5" />
               </button>
             </div>
           )}

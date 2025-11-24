@@ -8,7 +8,7 @@ import HeroSection from '@/components/HeroSection'
 import FeaturedListings from '@/components/FeaturedListings'
 import LuxuryHomes from '@/components/LuxuryHomes'
 import RentalsPreview from '@/components/RentalsPreview'
-import ForSalePreview from '@/components/ForSalePreview'
+// import ForSalePreview from '@/components/ForSalePreview' // Commented out - only dealing with rentals
 import ExploreCities from '@/components/ExploreCities'
 import ServiceHelp from '@/components/ServiceHelp'
 import DreamHomeSection from '@/components/DreamHomeSection'
@@ -32,10 +32,10 @@ export default function Home() {
         <FeaturedListings />
         <LuxuryHomes />
         <RentalsPreview />
-        <ForSalePreview />
+        {/* <ForSalePreview /> */} {/* Commented out - only dealing with rentals */}
         <ExploreCities />
         <ServiceHelp />
-        <DreamHomeSection />
+        {/* <DreamHomeSection /> */} {/* Commented out - should not appear after Service Help */}
         <Testimonials />
         <ExclusiveAgents />
         <BrandLogos />

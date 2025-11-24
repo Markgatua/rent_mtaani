@@ -5,26 +5,26 @@ import { Search, Home, Filter, Building2, Building, House } from "lucide-react";
 import AdvancedFilterModal from "./AdvancedFilterModal";
 
 const PropertySearch = () => {
-  const [activeTab, setActiveTab] = useState("buy");
+  const [activeTab, setActiveTab] = useState("rent"); // Changed default from "buy" to "rent"
   const [searchQuery, setSearchQuery] = useState("");
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
 
   const tabs = [
-    { id: "buy", label: "Buy" },
+    // { id: "buy", label: "Buy" }, // Commented out - only dealing with rentals
     { id: "rent", label: "Rent" },
-    { id: "sold", label: "Sold" }
+    // { id: "sold", label: "Sold" } // Commented out - only dealing with rentals
   ];
 
   const getPlaceholder = () => {
     switch (activeTab) {
-      case "buy":
-        return "Search Products for Buy";
+      // case "buy":
+      //   return "Search Products for Buy"; // Commented out - only dealing with rentals
       case "rent":
         return "Search Products for Rent";
-      case "sold":
-        return "Search Sold Products";
+      // case "sold":
+      //   return "Search Sold Products"; // Commented out - only dealing with rentals
       default:
-        return "Search Products";
+        return "Search Products for Rent";
     }
   };
 
